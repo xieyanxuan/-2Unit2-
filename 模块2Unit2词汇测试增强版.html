@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Really Matters 词汇闯关游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffd89b, #ff9966);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            color: #ff6b35;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background-color: rgba(255, 235, 205, 0.7);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-item {
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+        }
+
+        .progress-item h3 {
+            font-size: 1rem;
+            color: #ff6b35;
+            margin-bottom: 5px;
+        }
+
+        .progress-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .question-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .question-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #ffcc99;
+            padding-bottom: 10px;
+        }
+
+        .question-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .bloom-level {
+            font-size: 0.9rem;
+            background-color: #ffcc99;
+            color: #333;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            background-color: #fff9f0;
+            border: 2px solid #ffcc99;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+
+        .option:hover {
+            background-color: #ffe4cc;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background-color: #ffcc99;
+            border-color: #ff9966;
+        }
+
+        .option.correct {
+            background-color: #a8e6a3;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background-color: #ffabab;
+            border-color: #f44336;
+        }
+
+        .spelling-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: 2px solid #ffcc99;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        .spelling-input:focus {
+            outline: none;
+            border-color: #ff9966;
+            box-shadow: 0 0 0 3px rgba(255, 153, 102, 0.3);
+        }
+
+        .feedback-container {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+            border-left: 5px solid #ff9966;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            color: #ff6b35;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .correct-answer {
+            color: #4caf50;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .explanation {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-submit {
+            background-color: #ff6b35;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #ff5722;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-next {
+            background-color: #ff9966;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background-color: #ff8a50;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 153, 102, 0.4);
+        }
+
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            color: #ff6b35;
+            font-weight: bold;
+        }
+
+        .timer-icon {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .completion-screen {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .completion-title {
+            font-size: 2.5rem;
+            color: #ff6b35;
+            margin-bottom: 20px;
+        }
+
+        .score-display {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #ff6b35;
+            margin: 20px 0;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .completion-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #666;
+        }
+
+        .btn-restart {
+            background-color: #ff6b35;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+        }
+
+        .btn-restart:hover {
+            background-color: #ff5722;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .bloom-indicator {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .bloom-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin: 0 5px;
+            background-color: #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .bloom-dot.active {
+            background-color: #ff6b35;
+            transform: scale(1.3);
+        }
+
+        /* 提交表单样式 */
+        .submission-form {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .form-title {
+            text-align: center;
+            color: #ff6b35;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #666;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ffcc99;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #ff9966;
+            box-shadow: 0 0 0 3px rgba(255, 153, 102, 0.3);
+        }
+
+        .form-submit-btn {
+            width: 100%;
+            background-color: #ff6b35;
+            color: white;
+            padding: 15px;
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+
+        .form-submit-btn:hover {
+            background-color: #ff5722;
+        }
+
+        .submission-success {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: #4caf50;
+            margin-bottom: 20px;
+        }
+
+        .success-title {
+            font-size: 2rem;
+            color: #4caf50;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .progress-container {
+                flex-direction: column;
+            }
+            
+            .progress-item {
+                margin-bottom: 10px;
+            }
+            
+            .button-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-clock"></i> Time Really Matters</h1>
+            <p>词汇闯关游戏 - 挑战你的词汇认知能力</p>
+        </div>
+        
+        <div class="bloom-indicator">
+            <div class="bloom-dot active" data-level="记忆"></div>
+            <div class="bloom-dot" data-level="理解"></div>
+            <div class="bloom-dot" data-level="应用"></div>
+            <div class="bloom-dot" data-level="分析"></div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-item">
+                <h3>剩余题数</h3>
+                <div class="progress-value" id="remaining-questions">50</div>
+            </div>
+            <div class="progress-item">
+                <h3>答对题数</h3>
+                <div class="progress-value" id="correct-answers">0</div>
+            </div>
+            <div class="progress-item">
+                <h3>当前得分</h3>
+                <div class="progress-value" id="current-score">0</div>
+            </div>
+            <div class="progress-item">
+                <h3>答题时间</h3>
+                <div class="progress-value" id="timer">00:00</div>
+            </div>
+        </div>
+        
+        <div class="question-container" id="question-container">
+            <div class="question-header">
+                <div class="question-number">题目 <span id="current-question">1</span>/50</div>
+                <div class="bloom-level" id="bloom-level">记忆</div>
+            </div>
+            
+            <div class="question-text" id="question-text">
+                What is the Chinese meaning of the word "schedule"?
+            </div>
+            
+            <div class="options-container" id="options-container">
+                <div class="option" data-value="A">A. 购物单</div>
+                <div class="option" data-value="B">B. 日程表</div>
+                <div class="option" data-value="C">C. 发票</div>
+                <div class="option" data-value="D">D. 菜单</div>
+            </div>
+            
+            <div class="spelling-container" id="spelling-container" style="display: none;">
+                <input type="text" class="spelling-input" id="spelling-input" placeholder="请输入答案...">
+            </div>
+            
+            <div class="feedback-container" id="feedback-container">
+                <div class="feedback-title" id="feedback-title">回答正确!</div>
+                <div class="correct-answer" id="correct-answer">正确答案: B. 日程表</div>
+                <div class="explanation" id="explanation">解析: schedule 核心释义为 "日程表、计划表"，A 选项 shopping list 对应 "购物单"，C 选项 invoice 对应 "发票"，D 选项 menu 对应 "菜单"，均不符合。</div>
+            </div>
+            
+            <div class="button-container">
+                <button class="btn btn-submit" id="submit-btn">提交答案</button>
+                <button class="btn btn-next" id="next-btn" disabled>下一题</button>
+            </div>
+        </div>
+        
+        <!-- 完成测试后的提交表单 -->
+        <div class="submission-form" id="submission-form">
+            <h2 class="form-title">提交测试结果</h2>
+            <form id="result-form">
+                <div class="form-group">
+                    <label for="student-name" class="form-label">您的姓名</label>
+                    <input type="text" id="student-name" class="form-input" placeholder="请输入您的姓名" required>
+                </div>
+                <div class="form-group">
+                    <label for="student-id" class="form-label">学号 (可选)</label>
+                    <input type="text" id="student-id" class="form-input" placeholder="请输入您的学号">
+                </div>
+                <div class="form-group">
+                    <label for="feedback" class="form-label">学习反馈 (可选)</label>
+                    <select id="feedback" class="form-input">
+                        <option value="">请选择您的学习反馈</option>
+                        <option value="excellent">优秀 - 完全掌握词汇</option>
+                        <option value="good">良好 - 基本掌握词汇</option>
+                        <option value="average">一般 - 部分掌握词汇</option>
+                        <option value="need_improvement">需要提高 - 词汇掌握不足</option>
+                    </select>
+                </div>
+                <input type="hidden" id="total-score" name="total-score">
+                <input type="hidden" id="correct-count" name="correct-count">
+                <input type="hidden" id="time-spent" name="time-spent">
+                <button type="submit" class="btn form-submit-btn">提交结果</button>
+            </form>
+        </div>
+        
+        <!-- 提交成功提示 -->
+        <div class="submission-success" id="submission-success">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2 class="success-title">已完成测试</h2>
+            <p class="completion-message">您的测试结果已成功提交，感谢您的参与！</p>
+            <button class="btn btn-restart" id="restart-btn">重新开始</button>
+        </div>
+        
+        <div class="completion-screen" id="completion-screen">
+            <div class="completion-title">恭喜完成!</div>
+            <div class="score-display" id="final-score">0</div>
+            <div class="completion-message" id="completion-message">你成功完成了所有题目，展现了出色的词汇能力!</div>
+            <button class="btn btn-restart" id="show-submission-btn">提交结果</button>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据
+        const questions = [
+            // 选择题 - 记忆层次 (1-8)
+            {
+                type: "choice",
+                bloom: "记忆",
+                question: "What is the Chinese meaning of the word \"schedule\"?",
+                options: ["购物单", "日程表", "发票", "菜单"],
+                correctAnswer: "B",
+                explanation: "schedule 核心释义为 \"日程表、计划表\"，A 选项 shopping list 对应 \"购物单\"，C 选项 invoice 对应 \"发票\"，D 选项 menu 对应 \"菜单\"，均不符合。"
+            },
+            {
+                type: "choice",
+                bloom: "记忆",
+                question: "Which word means \"something that is part of a list or a group\"?",
+                options: ["item", "urgent", "senior", "conference"],
+                correctAnswer: "A",
+                explanation: "item 表示 \"项目、条目、一件物品\"，符合 \"列表或群组中的一部分\" 的定义；urgent（紧急的）、senior（高级的；年长的）、conference（会议）均不符合。"
+            },
+            {
+                type: "choice",
+                bloom: "记忆",
+                question: "The phrase \"surf the internet\" means ______.",
+                options: ["游泳", "上网冲浪", "冲浪运动", "打扫网络"],
+                correctAnswer: "B",
+                explanation: "surf the internet 是固定短语，意为 \"上网冲浪\"，A 是 swim，C 是 surfing，D 为错误表达。"
+            },
+            {
+                type: "choice",
+                bloom: "记忆",
+                question: "What does \"deadline\" refer to?",
+                options: ["上线时间", "截止日期", "开始时间", "中间时间"],
+                correctAnswer: "B",
+                explanation: "deadline 由 dead（死的）+line（线）构成，引申为 \"截止日期\"，A 是 online time，C 是 start time，D 是 mid-time。"
+            },
+            {
+                type: "choice",
+                bloom: "记忆",
+                question: "The word \"parcel\" means ______.",
+                options: ["包裹", "信件", "明信片", "快递员"],
+                correctAnswer: "A",
+                explanation: "parcel 核心义为 \"包裹\"，B 是 letter，C 是 postcard，D 是 courier，均不匹配。"
+            },
+            {
+                type: "choice",
+                bloom: "记忆",
+                question: "What is the meaning of \"tea break\"?",
+                options: ["喝茶的杯子", "茶歇时间", "泡茶的步骤", "茶叶种类"],
+                correctAnswer: "B",
+                explanation: "tea break 是合成短语，break 表示 \"休息\"，因此意为 \"茶歇时间\"，A 是 tea cup，C 是 steps to make tea，D 是 types of tea。"
+            },
+            {
+                type: "choice",
+                bloom: "记忆",
+                question: "\"Lecture\" means a (n) ______.",
+                options: ["演讲；讲座", "谈话", "讨论", "辩论"],
+                correctAnswer: "A",
+                explanation: "lecture 侧重 \"正式的演讲、讲座\"，B 是 chat，C 是 discussion，D 是 debate。"
+            },
+            {
+                type: "choice",
+                bloom: "记忆",
+                question: "Which word means \"to choose something from a group\"?",
+                options: ["select", "tick off", "chat", "depend on"],
+                correctAnswer: "A",
+                explanation: "select 意为 \"选择、挑选\"，符合 \"从群体中选某物\"；tick off（勾选；数落）、chat（聊天）、depend on（依靠）均不符合。"
+            },
+            // 选择题 - 理解层次 (9-15)
+            {
+                type: "choice",
+                bloom: "理解",
+                question: "If a task is \"urgent\", it means you need to do it ______.",
+                options: ["slowly", "immediately", "later", "casually"],
+                correctAnswer: "B",
+                explanation: "urgent 意为 \"紧急的\"，因此需要 \"立刻、马上（immediately）\" 做；slowly（缓慢地）、later（稍后）、casually（随意地）均与 \"紧急\" 相悖。"
+            },
+            {
+                type: "choice",
+                bloom: "理解",
+                question: "A \"senior\" manager is someone who ______.",
+                options: ["is new to the job", "has a high position", "is young", "works part-time"],
+                correctAnswer: "B",
+                explanation: "senior 修饰职位时表示 \"高级的、资深的\"，因此对应 \"高职位（high position）\"；A（新人）、C（年轻的）、D（兼职的）均不符合。"
+            },
+            {
+                type: "choice",
+                bloom: "理解",
+                question: "When you \"tick off\" items on a list, you ______.",
+                options: ["write them down", "mark them as done", "delete them", "add them"],
+                correctAnswer: "B",
+                explanation: "tick off 的核心用法是 \"在清单上勾选（标记已完成）\"，A（写下）、C（删除）、D（添加）均不是该短语的含义。"
+            },
+            {
+                type: "choice",
+                bloom: "理解",
+                question: "If you feel \"stressed\", you are likely to be ______.",
+                options: ["relaxed", "nervous and worried", "happy", "sleepy"],
+                correctAnswer: "B",
+                explanation: "stressed 是 stress 的形容词形式，意为 \"感到有压力的、紧张焦虑的\"，对应 \"nervous and worried\"；A（放松的）、C（开心的）、D（困倦的）均相反。"
+            },
+            {
+                type: "choice",
+                bloom: "理解",
+                question: "A \"frequent\" visitor means someone who visits ______.",
+                options: ["rarely", "often", "never", "once"],
+                correctAnswer: "B",
+                explanation: "frequent 意为 \"频繁的、经常的\"，因此对应 \"often\"；rarely（很少）、never（从不）、once（一次）均相反。"
+            },
+            {
+                type: "choice",
+                bloom: "理解",
+                question: "Your \"career\" is your ______.",
+                options: ["hobby", "long-term job or profession", "short-term part-time job", "daily activity"],
+                correctAnswer: "B",
+                explanation: "career 侧重 \"长期的职业、事业\"，hobby（爱好）、short-term part-time job（短期兼职）、daily activity（日常活动）均不符合。"
+            },
+            {
+                type: "choice",
+                bloom: "理解",
+                question: "A \"salesman\" is a person who ______.",
+                options: ["makes products", "sells products", "buys products", "transports products"],
+                correctAnswer: "B",
+                explanation: "salesman 由 sale（销售）+man（人）构成，意为 \"销售员\"，即 \"卖产品的人\"；A（生产产品）、C（买产品）、D（运输产品）均错误。"
+            },
+            // 选择题 - 应用层次 (16-20)
+            {
+                type: "choice",
+                bloom: "应用",
+                question: "We need to ______ some time for the weekly meeting in our schedule.",
+                options: ["take up", "set aside", "give up", "put away"],
+                correctAnswer: "B",
+                explanation: "句意 \"我们需要在日程表中留出每周会议的时间\"，set aside 意为 \"留出、拨出（时间 / 金钱）\"，符合语境；take up（占据）、give up（放弃）、put away（收拾）均不符。"
+            },
+            {
+                type: "choice",
+                bloom: "应用",
+                question: "I have an ______ with my doctor at 3 pm, so I can't attend the lecture.",
+                options: ["agreement", "appointment", "argument", "arrangement"],
+                correctAnswer: "B",
+                explanation: "have an appointment with sb 是固定搭配，意为 \"和某人有约\"，符合 \"和医生下午 3 点有约\" 的语境；agreement（协议）、argument（争论）、arrangement（安排）均不匹配。"
+            },
+            {
+                type: "choice",
+                bloom: "应用",
+                question: "She is very ______, so she never forgets to finish her tasks on time.",
+                options: ["organised", "messy", "lazy", "careless"],
+                correctAnswer: "A",
+                explanation: "句意 \"她很有条理，所以从不忘记按时完成任务\"，organised 意为 \"有条理的、有组织的\"，符合语境；messy（杂乱的）、lazy（懒惰的）、careless（粗心的）均相反。"
+            },
+            {
+                type: "choice",
+                bloom: "应用",
+                question: "The ______ time to submit the parcel is Friday, don't miss the deadline.",
+                options: ["earliest", "latest", "best", "only"],
+                correctAnswer: "B",
+                explanation: "latest 意为 \"最晚的、最新的\"，the latest time 对应 \"截止前的最晚时间\"，结合 \"don't miss the deadline\"（别错过截止日期）可知选 B；earliest（最早的）、best（最好的）、only（唯一的）均不符。"
+            },
+            {
+                type: "choice",
+                bloom: "应用",
+                question: "Our team's success ______ everyone's hard work, so we should cooperate.",
+                options: ["depends on", "looks on", "carries on", "keeps on"],
+                correctAnswer: "A",
+                explanation: "句意 \"我们团队的成功依赖每个人的努力，所以要合作\"，depend on 意为 \"依靠、依赖\"，符合语境；look on（旁观）、carry on（继续）、keep on（持续）均不符。"
+            },
+            // 选择题 - 分析层次 (21-25)
+            {
+                type: "choice",
+                bloom: "分析",
+                question: "Which of the following words is NOT related to \"time management\"?",
+                options: ["schedule", "deadline", "tea break", "salesman"],
+                correctAnswer: "D",
+                explanation: "schedule（日程表）、deadline（截止日期）、tea break（茶歇）均与时间管理相关；salesman（销售员）是职业类词汇，与时间管理无关。解题需分析词汇所属语义范畴。"
+            },
+            {
+                type: "choice",
+                bloom: "分析",
+                question: "In the sentence \"He surfed the internet to check the conference schedule for the senior manager\", which word describes the manager's position?",
+                options: ["conference", "senior", "schedule", "internet"],
+                correctAnswer: "B",
+                explanation: "需分析句子中各词汇的功能，senior 修饰 manager，表 \"高级的\"，描述职位；conference（会议）、schedule（日程表）、internet（网络）均不描述职位。"
+            },
+            {
+                type: "choice",
+                bloom: "分析",
+                question: "Which pair of words has a similar meaning?",
+                options: ["select - choose", "stressed - relaxed", "urgent - slow", "frequent - rare"],
+                correctAnswer: "A",
+                explanation: "需分析各选项词汇的语义关系，select（选择）与 choose（选择）是近义词；stressed（紧张的）与 relaxed（放松的）、urgent（紧急的）与 slow（缓慢的）、frequent（频繁的）与 rare（稀有的）均为反义词。"
+            },
+            {
+                type: "choice",
+                bloom: "分析",
+                question: "Which phrase is used to describe an action of finishing and marking tasks?",
+                options: ["surf the internet", "tick off", "set aside", "depend on"],
+                correctAnswer: "B",
+                explanation: "需分析各短语的动作内涵，tick off 表示 \"勾选（完成的任务）\"，符合 \"完成并标记任务\"；surf the internet（上网）、set aside（留出）、depend on（依靠）均不符。"
+            },
+            {
+                type: "choice",
+                bloom: "分析",
+                question: "In the context of \"preparing for a career\", which word is the most relevant?",
+                options: ["parcel", "lecture", "appointment", "salesman"],
+                correctAnswer: "D",
+                explanation: "需分析词汇与 \"职业规划\" 语境的关联度，salesman（销售员）是具体职业，与 career（职业）直接相关；parcel（包裹）、lecture（讲座）、appointment（预约）均无直接关联。"
+            },
+            // 拼写题 - 记忆层次 (26-37)
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "日程表；计划表",
+                correctAnswer: "schedule",
+                explanation: "考查对词汇拼写的记忆，注意 sch 发音为 /sk/，结尾为 ule。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "项目；条目",
+                correctAnswer: "item",
+                explanation: "注意 i 发 /aɪ/，结尾为 tem，无额外字母。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "紧急的",
+                correctAnswer: "urgent",
+                explanation: "注意 ur 发 /ɜː/，结尾为 ent，不是 ant。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "高级的；年长的",
+                correctAnswer: "senior",
+                explanation: "注意 ei 发 /iː/，结尾为 or，不是 er。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "会议",
+                correctAnswer: "conference",
+                explanation: "注意 con - 前缀，中间为 fer，结尾为 ence。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "上网冲浪",
+                correctAnswer: "surf the internet",
+                explanation: "注意 surf 拼写（无 e），internet 需小写且中间为 net。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "预约；约会",
+                correctAnswer: "appointment",
+                explanation: "注意 ap - 前缀，中间为 point，结尾为 ment。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "截止日期",
+                correctAnswer: "deadline",
+                explanation: "由 dead+line 构成，注意无连字符，直接拼接。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "包裹",
+                correctAnswer: "parcel",
+                explanation: "注意 ar 发 /ɑː/，结尾为 cel，不是 cle。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "最晚的；最新的",
+                correctAnswer: "latest",
+                explanation: "是 late 的最高级，结尾加 st，不是 est。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "茶歇时间",
+                correctAnswer: "tea break",
+                explanation: "两个单词均为基础拼写，注意 break 不是 brake。"
+            },
+            {
+                type: "spelling",
+                bloom: "记忆",
+                question: "演讲；讲座",
+                correctAnswer: "lecture",
+                explanation: "注意 lec - 前缀，中间为 tur，结尾为 e。"
+            },
+            // 拼写题 - 应用层次 (38-50)
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "Please make a s______ (日程表) for our next week's work.",
+                correctAnswer: "schedule",
+                explanation: "根据语境 \"制作日程表\" 及首字母 s，补全 schedule，考查在语境中运用拼写。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "The first i______ (项目) on the meeting list is about the budget.",
+                correctAnswer: "item",
+                explanation: "根据 \"会议清单的第一个项目\" 及首字母 i，补全 item。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "This is an u______ (紧急的) task, we must finish it today.",
+                correctAnswer: "urgent",
+                explanation: "根据 \"紧急的任务\" 及首字母 u，补全 urgent。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "He is a s______ (高级的) engineer in our company with 10 years' experience.",
+                correctAnswer: "senior",
+                explanation: "根据 \"高级工程师\" 及首字母 s，补全 senior。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "We will have a c______ (会议) with our partners tomorrow morning.",
+                correctAnswer: "conference",
+                explanation: "根据 \"和合作伙伴开会议\" 及首字母 c，补全 conference。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "She likes to s______ the i______ (上网冲浪) in her free time.",
+                correctAnswer: "surf the internet",
+                explanation: "根据 \"空闲时间上网冲浪\" 及首字母 s/i，补全 surf the internet。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "I have an a______ (预约) with my dentist at 4 pm.",
+                correctAnswer: "appointment",
+                explanation: "根据 \"和牙医预约\" 及首字母 a，补全 appointment。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "You must submit your homework before the d______ (截止日期) on Friday.",
+                correctAnswer: "deadline",
+                explanation: "根据 \"提交作业截止日期\" 及首字母 d，补全 deadline。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "I received a p______ (包裹) from my parents yesterday.",
+                correctAnswer: "parcel",
+                explanation: "根据 \"收到包裹\" 及首字母 p，补全 parcel。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "We should s______ a______ (留出) some time for physical exercise every day.",
+                correctAnswer: "set aside",
+                explanation: "根据 \"留出时间锻炼\" 及首字母 s/a，补全 set aside。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "A ______ (有条理的) person always keeps his desk tidy and knows where everything is.",
+                correctAnswer: "organised",
+                explanation: "根据语境 \"桌子整洁、知道物品位置\" 描述的是 \"有条理的\" 人，及句子结构需要形容词，补全 organised (英式拼写) 或 organized (美式拼写)。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "He is a ______ (频繁的) traveler, going on business trips almost every week.",
+                correctAnswer: "frequent",
+                explanation: "根据语境 \"几乎每周都出差\" 可知是 \"频繁的\" 旅行者，及首字母提示，补全形容词 frequent。"
+            },
+            {
+                type: "spelling",
+                bloom: "应用",
+                question: "The professor will give a ______ (演讲) on artificial intelligence next Monday.",
+                correctAnswer: "lecture",
+                explanation: "根据语境 \"教授将做……关于人工智能\" 及首字母提示，补全名词 lecture。"
+            }
+        ];
+
+        // 游戏状态
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let score = 0;
+        let selectedOption = null;
+        let startTime = new Date();
+        let timerInterval;
+        let totalTimeSpent = 0;
+
+        // DOM 元素
+        const questionContainer = document.getElementById('question-container');
+        const completionScreen = document.getElementById('completion-screen');
+        const submissionForm = document.getElementById('submission-form');
+        const submissionSuccess = document.getElementById('submission-success');
+        const currentQuestionElement = document.getElementById('current-question');
+        const remainingQuestionsElement = document.getElementById('remaining-questions');
+        const correctAnswersElement = document.getElementById('correct-answers');
+        const currentScoreElement = document.getElementById('current-score');
+        const timerElement = document.getElementById('timer');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const spellingContainer = document.getElementById('spelling-container');
+        const spellingInput = document.getElementById('spelling-input');
+        const bloomLevelElement = document.getElementById('bloom-level');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const correctAnswerElement = document.getElementById('correct-answer');
+        const explanationElement = document.getElementById('explanation');
+        const submitButton = document.getElementById('submit-btn');
+        const nextButton = document.getElementById('next-btn');
+        const finalScoreElement = document.getElementById('final-score');
+        const completionMessageElement = document.getElementById('completion-message');
+        const showSubmissionBtn = document.getElementById('show-submission-btn');
+        const restartButton = document.getElementById('restart-btn');
+        const resultForm = document.getElementById('result-form');
+        const studentNameInput = document.getElementById('student-name');
+        const studentIdInput = document.getElementById('student-id');
+        const feedbackSelect = document.getElementById('feedback');
+        const totalScoreInput = document.getElementById('total-score');
+        const correctCountInput = document.getElementById('correct-count');
+        const timeSpentInput = document.getElementById('time-spent');
+        const bloomDots = document.querySelectorAll('.bloom-dot');
+
+        // 初始化游戏
+        function initGame() {
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            score = 0;
+            selectedOption = null;
+            startTime = new Date();
+            totalTimeSpent = 0;
+            
+            updateProgress();
+            loadQuestion();
+            startTimer();
+            
+            questionContainer.style.display = 'block';
+            completionScreen.style.display = 'none';
+            submissionForm.style.display = 'none';
+            submissionSuccess.style.display = 'none';
+            
+            // 重置按钮状态
+            submitButton.disabled = false;
+            nextButton.disabled = true;
+            spellingInput.value = '';
+            
+            // 更新布鲁姆层次指示器
+            updateBloomIndicator();
+        }
+
+        // 更新进度信息
+        function updateProgress() {
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            remainingQuestionsElement.textContent = questions.length - currentQuestionIndex;
+            correctAnswersElement.textContent = correctAnswers;
+            currentScoreElement.textContent = score;
+        }
+
+        // 加载题目
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            // 更新布鲁姆层次
+            bloomLevelElement.textContent = question.bloom;
+            
+            // 更新布鲁姆层次指示器
+            updateBloomIndicator();
+            
+            // 设置题目文本
+            questionTextElement.textContent = question.question;
+            
+            // 根据题目类型显示不同的输入方式
+            if (question.type === "choice") {
+                optionsContainer.style.display = "grid";
+                spellingContainer.style.display = "none";
+                
+                // 清空选项容器
+                optionsContainer.innerHTML = "";
+                
+                // 添加选项
+                question.options.forEach((option, index) => {
+                    const optionElement = document.createElement("div");
+                    optionElement.className = "option";
+                    optionElement.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+                    optionElement.setAttribute("data-value", String.fromCharCode(65 + index));
+                    
+                    optionElement.addEventListener("click", () => {
+                        if (submitButton.disabled) return; // 如果已经提交，不允许选择
+                        
+                        // 移除之前的选择
+                        document.querySelectorAll(".option").forEach(opt => {
+                            opt.classList.remove("selected");
+                        });
+                        
+                        // 标记当前选择
+                        optionElement.classList.add("selected");
+                        selectedOption = optionElement.getAttribute("data-value");
+                    });
+                    
+                    optionsContainer.appendChild(optionElement);
+                });
+            } else {
+                // 拼写题
+                optionsContainer.style.display = "none";
+                spellingContainer.style.display = "block";
+                spellingInput.value = "";
+                selectedOption = null;
+            }
+            
+            // 重置反馈区域
+            feedbackContainer.style.display = "none";
+            submitButton.disabled = false;
+            nextButton.disabled = true;
+        }
+
+        // 更新布鲁姆层次指示器
+        function updateBloomIndicator() {
+            const question = questions[currentQuestionIndex];
+            const levels = ["记忆", "理解", "应用", "分析"];
+            const currentLevelIndex = levels.indexOf(question.bloom);
+            
+            bloomDots.forEach((dot, index) => {
+                if (index === currentLevelIndex) {
+                    dot.classList.add("active");
+                } else {
+                    dot.classList.remove("active");
+                }
+            });
+        }
+
+        // 提交答案
+        function submitAnswer() {
+            const question = questions[currentQuestionIndex];
+            let isCorrect = false;
+            
+            if (question.type === "choice") {
+                if (!selectedOption) {
+                    alert("请选择一个选项!");
+                    return;
+                }
+                
+                isCorrect = selectedOption === question.correctAnswer;
+                
+                // 标记正确和错误选项
+                document.querySelectorAll(".option").forEach(option => {
+                    const optionValue = option.getAttribute("data-value");
+                    if (optionValue === question.correctAnswer) {
+                        option.classList.add("correct");
+                    } else if (optionValue === selectedOption && selectedOption !== question.correctAnswer) {
+                        option.classList.add("incorrect");
+                    }
+                });
+            } else {
+                // 拼写题
+                const userAnswer = spellingInput.value.trim().toLowerCase();
+                const correctAnswer = question.correctAnswer.toLowerCase();
+                
+                isCorrect = userAnswer === correctAnswer;
+                
+                // 对于拼写题，我们只显示反馈
+            }
+            
+            // 更新分数和正确计数
+            if (isCorrect) {
+                correctAnswers++;
+                score += 2;
+                feedbackTitle.textContent = "回答正确!";
+                feedbackTitle.style.color = "#4caf50";
+            } else {
+                feedbackTitle.textContent = "回答错误!";
+                feedbackTitle.style.color = "#f44336";
+            }
+            
+            // 显示正确答案和解析
+            if (question.type === "choice") {
+                const correctOptionText = question.options[question.correctAnswer.charCodeAt(0) - 65];
+                correctAnswerElement.textContent = `正确答案: ${question.correctAnswer}. ${correctOptionText}`;
+            } else {
+                correctAnswerElement.textContent = `正确答案: ${question.correctAnswer}`;
+            }
+            
+            explanationElement.textContent = `解析: ${question.explanation}`;
+            
+            // 显示反馈
+            feedbackContainer.style.display = "block";
+            
+            // 更新按钮状态
+            submitButton.disabled = true;
+            nextButton.disabled = false;
+            
+            // 更新进度
+            updateProgress();
+        }
+
+        // 下一题
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                // 完成所有题目
+                showCompletionScreen();
+            }
+        }
+
+        // 显示完成屏幕
+        function showCompletionScreen() {
+            questionContainer.style.display = "none";
+            completionScreen.style.display = "block";
+            
+            finalScoreElement.textContent = score;
+            
+            // 根据分数显示不同的消息
+            let message = "";
+            if (score >= 90) {
+                message = "太棒了！你展现了卓越的词汇掌握能力！";
+            } else if (score >= 70) {
+                message = "做得很好！你的词汇能力相当不错！";
+            } else if (score >= 50) {
+                message = "不错！继续努力提升你的词汇量！";
+            } else {
+                message = "继续加油！多练习会帮助你提高词汇能力！";
+            }
+            
+            completionMessageElement.textContent = message;
+            
+            // 停止计时器并记录总时间
+            clearInterval(timerInterval);
+            totalTimeSpent = Math.floor((new Date() - startTime) / 1000);
+        }
+
+        // 显示提交表单
+        function showSubmissionForm() {
+            completionScreen.style.display = "none";
+            submissionForm.style.display = "block";
+            
+            // 填充隐藏字段
+            totalScoreInput.value = score;
+            correctCountInput.value = correctAnswers;
+            timeSpentInput.value = totalTimeSpent;
+        }
+
+        // 提交结果到服务器
+        async function submitResults(formData) {
+            const submissionUrl = "http://wzkjgz.site/quickform/api/submit/df98cab6-3415-483f-9894-c3254c033b8f";
+            
+            try {
+                const response = await fetch(submissionUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    return true;
+                } else {
+                    console.error('提交失败:', response.statusText);
+                    return false;
+                }
+            } catch (error) {
+                console.error('提交出错:', error);
+                return false;
+            }
+        }
+
+        // 显示提交成功
+        function showSubmissionSuccess() {
+            submissionForm.style.display = "none";
+            submissionSuccess.style.display = "block";
+        }
+
+        // 开始计时器
+        function startTimer() {
+            clearInterval(timerInterval); // 清除之前的计时器
+            
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                const elapsedTime = Math.floor((now - startTime) / 1000); // 以秒为单位
+                const minutes = Math.floor(elapsedTime / 60);
+                const seconds = elapsedTime % 60;
+                
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // 事件监听
+        submitButton.addEventListener("click", submitAnswer);
+        nextButton.addEventListener("click", nextQuestion);
+        showSubmissionBtn.addEventListener("click", showSubmissionForm);
+        restartButton.addEventListener("click", initGame);
+
+        // 拼写题输入框回车提交
+        spellingInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                submitAnswer();
+            }
+        });
+
+        // 表单提交事件
+        resultForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            // 收集表单数据
+            const formData = {
+                name: studentNameInput.value,
+                studentId: studentIdInput.value || "未提供",
+                feedback: feedbackSelect.value || "未提供",
+                totalScore: score,
+                correctCount: correctAnswers,
+                timeSpent: totalTimeSpent,
+                submissionTime: new Date().toISOString()
+            };
+            
+            // 显示加载状态
+            const submitBtn = resultForm.querySelector('.form-submit-btn');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = '提交中...';
+            submitBtn.disabled = true;
+            
+            // 提交数据到服务器
+            const success = await submitResults(formData);
+            
+            if (success) {
+                showSubmissionSuccess();
+            } else {
+                alert("提交失败，请稍后重试");
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // 初始化游戏
+        initGame();
+    </script>
+</body>
+</html>
